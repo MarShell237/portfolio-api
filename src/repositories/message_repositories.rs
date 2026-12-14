@@ -10,7 +10,7 @@ pub async fn create(
     Ok(messages::ActiveModel {
         name: Set(message_request_validated.name),
         email: Set(message_request_validated.email),
-        phone: Set(message_request_validated.phone),
+        phone: Set(Some(message_request_validated.phone)),
         subject: Set(message_request_validated.subject),
         message: Set(message_request_validated.message),
         ..Default::default()

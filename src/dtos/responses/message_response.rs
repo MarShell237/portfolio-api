@@ -6,7 +6,7 @@ use serde::Serialize;
 pub struct MessageResponse {
     pub id: i64,
     pub name: String,
-    pub phone: String,
+    pub phone: Option<String>,
     pub email: String,
     pub subject: String,
     pub message: String,

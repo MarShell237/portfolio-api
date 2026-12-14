@@ -26,7 +26,7 @@ pub fn create() -> users::ActiveModel {
         picture: NotSet,
         name: Set(user_factory.name),
         email: Set(user_factory.email),
-        phone: Set(user_factory.phone),
+        phone: Set(Some(user_factory.phone)),
         email_verified_at: NotSet,
         password: Set(hash::make("password".to_string()).unwrap()),
         role: Set("VISITOR".to_string()),

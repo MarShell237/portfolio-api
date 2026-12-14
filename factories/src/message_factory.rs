@@ -30,7 +30,7 @@ pub fn create() -> messages::ActiveModel {
     messages::ActiveModel {
         id: NotSet,
         name: Set(messagage_factory.name),
-        phone: Set(messagage_factory.phone),
+        phone: Set(Some(messagage_factory.phone)),
         email: Set(messagage_factory.email),
         subject: Set(messagage_factory.subject.join("")),
         message: Set(messagage_factory.message.join("")),

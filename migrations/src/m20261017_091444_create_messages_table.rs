@@ -18,7 +18,7 @@ impl MigrationTrait for Migration {
                     .if_not_exists()
                     .col(big_integer("id").auto_increment().primary_key())
                     .col(string("name"))
-                    .col(string("phone"))
+                    .col(string("phone").null())
                     .col(string("email"))
                     .col(string("subject"))
                     .col(string("message"))
