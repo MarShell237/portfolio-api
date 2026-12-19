@@ -19,6 +19,47 @@ services:
     volumes:
       - redis_data:/data
 
+  mailpit:
+      image: 'axllent/mailpit:latest'
+      ports:
+          - '${FORWARD_MAILPIT_PORT:-1025}:1025'
+          - '${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
+      networks:
+          - devv
+
+  garage:
+    image: dxflrs/garage:v2.0.0
+    volumes:
+      - ./garage.toml:/etc/garage.toml
+      - ./meta:/var/lib/garage/meta
+      - ./data:/var/lib/garage/data
+    restart: unless-stopped
+    ports:
+      - 3900:3900
+      - 3901:3901
+      - 3902:3902
+      - 3903:3903
+    networks:
+      - devv
+
+  webui:
+    image: khairul169/garage-webui:latest
+    restart: unless-stopped
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+    ports:
+      - 3909:3909
+    environment:
+      API_BASE_URL: "http://garage:3903"
+      S3_ENDPOINT_URL: "http://garage:3900"
+    networks:
+      - devv
+    depends_on:
+      - garage
+
+networks:
+    devv:
+        driver: bridge
 volumes:
   redis_data:
     driver: local

@@ -41,3 +41,21 @@ pub static COOKIE_SECURE: LazyLock<bool> = LazyLock::new(|| {
         .parse::<bool>()
         .expect("COOKIE_SECURE must be a boolean ('true' or 'false')")
 });
+
+pub static S3_ENDPOINT: LazyLock<String> =
+    LazyLock::new(|| env::var("S3_ENDPOINT").expect("S3_ENDPOINT manquant"));
+
+pub static S3_URL: LazyLock<String> =
+    LazyLock::new(|| env::var("S3_URL").expect("S3_URL manquant"));
+
+pub static S3_ACCESS_KEY_ID: LazyLock<String> =
+    LazyLock::new(|| env::var("S3_ACCESS_KEY_ID").expect("S3_ACCESS_KEY_ID manquant"));
+
+pub static S3_SECRET_ACCESS_KEY: LazyLock<String> =
+    LazyLock::new(|| env::var("S3_SECRET_ACCESS_KEY").expect("S3_SECRET_ACCESS_KEY manquant"));
+
+pub static S3_DEFAULT_REGION: LazyLock<String> =
+    LazyLock::new(|| env::var("S3_DEFAULT_REGION").expect("S3_DEFAULT_REGION manquant"));
+
+pub static S3_BUCKET: LazyLock<String> =
+    LazyLock::new(|| env::var("S3_BUCKET").expect("S3_BUCKET manquant"));

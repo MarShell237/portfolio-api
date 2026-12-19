@@ -24,10 +24,12 @@ use actix_web::{
 use actix_web_validator::JsonConfig;
 use config::{
     ALLOWED_ORIGIN, APP_PORT, APP_URL, COOKIE_DOMAIN, COOKIE_NAME, COOKIE_SECURE, DATABASE_URL,
-    REDIS_URL,
+    REDIS_URL, S3_ACCESS_KEY_ID, S3_BUCKET, S3_DEFAULT_REGION, S3_ENDPOINT, S3_SECRET_ACCESS_KEY,
+    S3_URL,
 };
 use helpers::app_state::AppState;
 use migrations::{Migrator, MigratorTrait};
+use object_store::{ObjectStoreExt, aws::AmazonS3Builder};
 use sea_orm::{Database, DatabaseConnection};
 
 use crate::errors::AppError;
@@ -43,6 +45,23 @@ async fn main() -> std::io::Result<()> {
     let redis = RedisSessionStore::new(&*REDIS_URL).await.unwrap();
     Migrator::up(&db_pool, None).await.unwrap();
 
+    let s3 = AmazonS3Builder::new()
+        .with_endpoint(S3_ENDPOINT.as_str())
+        .with_region(S3_DEFAULT_REGION.as_str())
+        .with_bucket_name(S3_BUCKET.as_str())
+        .with_access_key_id(S3_ACCESS_KEY_ID.as_str())
+        .with_secret_access_key(S3_SECRET_ACCESS_KEY.as_str())
+        .with_allow_http(S3_ENDPOINT.starts_with("http://"))
+        .build()
+        .unwrap();
+
+    s3.put(&object_store::path::Path::from("test/hello.txt"), "bonjour".into())
+        .await
+        .unwrap();
+    println!("Fichier envoyé : {}/test/hello.txt", S3_URL.as_str());
+    s3.delete(&object_store::path::Path::from("test/hello.txt")).await.unwrap();
+    println!("Fichier supprimé");
+
     HttpServer::new(move || {
         let cors = Cors::default()
             .allowed_origin(&ALLOWED_ORIGIN)
@@ -57,6 +76,7 @@ async fn main() -> std::io::Result<()> {
         App::new()
             .app_data(web::Data::new(AppState {
                 db_pool: db_pool.clone(),
+                s3: s3.clone(),
             }))
             .app_data(json_config)
             .configure(api::config)
