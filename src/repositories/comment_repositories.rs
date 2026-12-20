@@ -128,6 +128,14 @@ pub async fn create_sub_comment(
     .map_err(AppError::from)
 }
 
+pub async fn add_attachment(db_pool: &DatabaseConnection, comment_id: i64, attachment: Option<String>) -> Result<comments::Model, AppError>{
+    let comment = find_or_fail(comment_id, db_pool).await?;
+    let mut comment_active_model: comments::ActiveModel = comment.into();
+    comment_active_model.attachment = Set(attachment);
+    let new_comment = comment_active_model.update(db_pool).await.map_err(AppError::from)?;
+    Ok(new_comment)
+}
+
 pub async fn get_children_of_comments(
     comment_id: i64,
     page: u64,

@@ -56,3 +56,26 @@ pub async fn get_first_admin(db_pool: &DatabaseConnection) -> Result<users::Mode
         .await?
         .ok_or_else(|| AppError::not_found("Admin not found"))
 }
+
+pub async fn update(db_pool: &DatabaseConnection, user_id: i64, name: String, picture: Option<String>) -> Result<users::Model, AppError>{
+    let user = find_user_by_id(user_id, db_pool).await?;
+    let mut user_active_model: users::ActiveModel = user.into();
+    user_active_model.name = Set(name);
+    user_active_model.picture = Set(picture);
+    let new_user = user_active_model
+        .update(db_pool)
+        .await
+        .map_err(AppError::from)?;
+    Ok(new_user)
+}
+
+pub async fn add_picture(db_pool: &DatabaseConnection, user_id: i64, picture: Option<String>) -> Result<users::Model, AppError> {
+    let user = find_user_by_id(user_id, db_pool).await?;
+    let mut user_active_model: users::ActiveModel = user.into();
+    user_active_model.picture = Set(picture);
+    let new_user = user_active_model
+        .update(db_pool)
+        .await
+        .map_err(AppError::from)?;
+    Ok(new_user)
+}

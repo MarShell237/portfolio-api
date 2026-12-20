@@ -8,6 +8,7 @@ mod helpers;
 mod middlewares;
 mod repositories;
 mod storage;
+mod folder;
 
 use actix_cors::Cors;
 use actix_identity::IdentityMiddleware;
@@ -49,7 +50,7 @@ async fn main() -> std::io::Result<()> {
         .check_connection()
         .await
         .expect("Connexion S3 impossible");
-    println!("S3 OK : envoi et suppression réussis");
+    // println!("S3 OK : envoi et suppression réussis");
 
     HttpServer::new(move || {
         let cors = Cors::default()

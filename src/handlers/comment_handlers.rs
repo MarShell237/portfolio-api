@@ -9,6 +9,7 @@ use crate::{
     dtos::{forms::comment_form::CommentForm, responses::comment_response::CommentResponse},
     enums::user_role::UserRole,
     errors::AppError,
+    folder::Folder,
     helpers::{api_response::ApiResponse, app_state::AppState, pagination_meta::PaginationParams},
     repositories::{comment_repositories, user_repositories},
 };
@@ -62,14 +63,24 @@ pub async fn store(
 ) -> Result<impl Responder, AppError> {
     let (comment_request, attachment) = request.into_inner().validate_and_split()?;
     let admin = user_repositories::get_first_admin(&app_state.db_pool).await?;
-    let comment = comment_repositories::create_sub_comment(
+    let sub_comment = comment_repositories::create_sub_comment(
         *user_id,
         *comment_id,
         comment_request.content,
         &app_state.db_pool,
     )
     .await?;
-    let comment_response = CommentResponse::from(comment);
+    let attachment = match attachment {
+        Some(file) => Some(
+            app_state
+                .storage
+                .upload(Folder::Comments(sub_comment.id).to_string().as_str(), file)
+                .await?,
+        ),
+        None => None,
+    };
+    let sub_comment_with_attachment = comment_repositories::add_attachment(&app_state.db_pool, sub_comment.id, attachment).await?;
+    let comment_response = CommentResponse::from(sub_comment_with_attachment);
     Ok(ApiResponse::ok(
         "Votre commentaire a été ajouté avec succès !",
         Some(comment_response),

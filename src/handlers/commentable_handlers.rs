@@ -5,11 +5,7 @@ use actix_web::{
 };
 
 use crate::{
-    dtos::{forms::comment_form::CommentForm, responses::comment_response::CommentResponse},
-    enums::commentable_enum::CommentableEnum,
-    errors::AppError,
-    helpers::{api_response::ApiResponse, app_state::AppState, pagination_meta::PaginationParams},
-    repositories::{comment_repositories, user_repositories},
+    dtos::{forms::comment_form::CommentForm, responses::comment_response::CommentResponse}, enums::commentable_enum::CommentableEnum, errors::AppError, folder::Folder, helpers::{api_response::ApiResponse, app_state::AppState, pagination_meta::PaginationParams}, repositories::{comment_repositories, user_repositories},
 };
 
 pub async fn index(
@@ -64,7 +60,13 @@ pub async fn store(
         &app_state.db_pool,
     )
     .await?;
-    let comment_response = CommentResponse::from(comment);
+    let attachment = match attachment {
+      Some(file) => Some(app_state.storage.upload(Folder::Comments(comment.id).to_string().as_str(), file).await?),  
+      None => None
+    };
+    let new_comment =
+        comment_repositories::add_attachment(&app_state.db_pool, comment.id, attachment).await?;
+    let comment_response = CommentResponse::from(new_comment);
     Ok(ApiResponse::ok(
         "Votre commentaire a été ajouté avec succès !",
         Some(comment_response),

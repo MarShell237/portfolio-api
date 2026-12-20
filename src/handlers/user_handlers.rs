@@ -8,10 +8,7 @@ use entities::users;
 use sea_orm::{ActiveModelTrait, ActiveValue::Set};
 
 use crate::{
-    dtos::{forms::update_user_form::UpdateUserForm, responses::user_response::UserResponse},
-    errors::AppError,
-    helpers::{api_response::ApiResponse, app_state::AppState},
-    repositories::user_repositories,
+    dtos::{forms::update_user_form::UpdateUserForm, responses::user_response::UserResponse}, errors::AppError, folder::Folder, helpers::{api_response::ApiResponse, app_state::AppState}, repositories::user_repositories,
 };
 
 pub async fn show(
@@ -51,14 +48,15 @@ pub async fn update(
     request: MultipartForm<UpdateUserForm>,
     app_state: Data<AppState>,
 ) -> Result<impl Responder, AppError> {
-    let user = user_repositories::find_user_by_id(*user_id, &app_state.db_pool).await?;
-    let mut user_active_model: users::ActiveModel = user.into();
     let (update_user_request_validated, picture) = request.into_inner().validate_and_split()?;
-    user_active_model.name = Set(update_user_request_validated.name);
-    let new_user = user_active_model
-        .update(&app_state.db_pool)
-        .await
-        .map_err(AppError::from)?;
+    let picture = match picture {
+        Some(file) => {
+            app_state.storage.delete(Folder::Users(*user_id).to_string().as_str()).await?;
+            Some(app_state.storage.upload(Folder::Users(*user_id).to_string().as_str(), file).await?)
+        }
+        None => None
+    };
+    let new_user = user_repositories::update(&app_state.db_pool, *user_id, update_user_request_validated.name, picture).await?;
     let user_response = UserResponse::from(new_user);
     Ok(ApiResponse::ok(
         "Compte mis à jour avec succès.",

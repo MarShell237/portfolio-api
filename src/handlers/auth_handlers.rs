@@ -3,9 +3,7 @@ use crate::{
         forms::register_form::RegisterForm,
         requests::login_request::{LoginRequest, LoginRequestValidated},
         responses::user_response::UserResponse,
-    },
-    helpers::{api_response::ApiResponse, hash},
-    repositories::user_repositories,
+    }, folder::Folder, helpers::{api_response::ApiResponse, hash}, repositories::user_repositories,
 };
 use actix_identity::Identity;
 use actix_multipart::form::MultipartForm;
@@ -27,9 +25,13 @@ pub async fn register(
         .into_inner()
         .validated_and_split(&app_state.db_pool)
         .await?;
-    let user: users::Model =
-        user_repositories::create_user(register_request_validated, &app_state.db_pool).await?;
-    let user_response = UserResponse::from(user);
+    let user = user_repositories::create_user(register_request_validated, &app_state.db_pool).await?;
+    let picture = match picture {
+      Some(file) => Some(app_state.storage.upload(Folder::Users(user.id).to_string().as_str(), file).await?),
+      None => None  
+    };
+    let user_with_picture = user_repositories::add_picture(&app_state.db_pool, user.id, picture).await?;
+    let user_response = UserResponse::from(user_with_picture);
     Identity::login(
         &http_request.extensions(),
         user_response.id.clone().to_string(),
