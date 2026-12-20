@@ -59,8 +59,8 @@ async fn main() -> std::io::Result<()> {
         .await
         .unwrap();
     println!("Fichier envoyé : {}/test/hello.txt", S3_URL.as_str());
-    s3.delete(&object_store::path::Path::from("test/hello.txt")).await.unwrap();
-    println!("Fichier supprimé");
+    // s3.delete(&object_store::path::Path::from("test/hello.txt")).await.unwrap();
+    // println!("Fichier supprimé");
 
     HttpServer::new(move || {
         let cors = Cors::default()
