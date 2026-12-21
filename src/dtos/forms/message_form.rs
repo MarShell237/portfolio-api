@@ -27,33 +27,29 @@ impl MessageForm {
                 );
             }
 
-            match my_file.content_type {
-                Some(ref content_type) => {
-                    let allowed_content_type = [
-                        "image/jpeg",
-                        "image/jpg",
-                        "image/png",
-                        "image/gif",
-                        "application/msword",
-                        "video/mp4",
-                        "application/zip",
-                        "application/x-zip-compressed",
-                        "application/pdf",
+            match my_file.file_name {
+                Some(ref file_name) => {
+                    let allowed_extensions = [
+                        "jpg", "jpeg", "png", "gif", "doc", "docx", "pdf", "zip", "mp4",
                     ];
-                    if !allowed_content_type.contains(&content_type.to_string().as_str()) {
+                    let extension = file_name
+                        .rsplit_once('.')
+                        .map(|(_, ext)| ext.to_lowercase())
+                        .unwrap_or_default();
+                    if !allowed_extensions.contains(&extension.as_str()) {
                         errors.add(
-                        "attachment",
-                        ValidationError::new("content_type").with_message(
-                            "Le fichier joint doit avoir l'extension (.jpg, .jpeg, .png, .gif, .pdf, .docx, .zip, .mp4)."
-                                .into(),
-                        ),
-                    );
+                            "attachment",
+                            ValidationError::new("extension").with_message(
+                                "Le fichier joint doit avoir l'extension (.jpg, .jpeg, .png, .gif, .pdf, .doc, .docx, .zip, .mp4)."
+                                    .into(),
+                            ),
+                        );
                     }
                 }
                 None => {
                     errors.add(
                         "attachment",
-                        ValidationError::new("content_type")
+                        ValidationError::new("extension")
                             .with_message("Le fichier joint est invalide".into()),
                     );
                 }

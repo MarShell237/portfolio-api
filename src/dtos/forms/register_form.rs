@@ -31,14 +31,21 @@ impl RegisterForm {
                 );
             }
 
-            match my_file.content_type {
-                Some(ref content_type) => {
-                    let allowed_content_type = ["image/jpeg", "image/jpg", "image/png"];
-                    if !allowed_content_type.contains(&content_type.to_string().as_str()) {
+            match my_file.file_name {
+                Some(ref file_name) => {
+                    let allowed_extensions = [
+                        "jpg", "jpeg", "png", "gif"
+                    ];
+                    let extension = file_name
+                        .rsplit_once('.')
+                        .map(|(_, ext)| ext.to_lowercase())
+                        .unwrap_or_default();
+                    if !allowed_extensions.contains(&extension.as_str()) {
                         errors.add(
                             "picture",
-                            ValidationError::new("content_type").with_message(
-                                "La photo doit être de type image (.jpg, .jpeg, .png).".into(),
+                            ValidationError::new("extension").with_message(
+                                "Le fichier joint doit avoir l'extension (.jpg, .jpeg, .png, .gif)."
+                                    .into(),
                             ),
                         );
                     }
@@ -46,11 +53,32 @@ impl RegisterForm {
                 None => {
                     errors.add(
                         "picture",
-                        ValidationError::new("content_type")
-                            .with_message("La photo est invalide".into()),
+                        ValidationError::new("extension")
+                            .with_message("Le fichier joint est invalide".into()),
                     );
                 }
             }
+            
+            // match my_file.content_type {
+            //     Some(ref content_type) => {
+            //         let allowed_content_type = ["image/jpeg", "image/jpg", "image/png"];
+            //         if !allowed_content_type.contains(&content_type.to_string().as_str()) {
+            //             errors.add(
+            //                 "picture",
+            //                 ValidationError::new("content_type").with_message(
+            //                     "La photo doit être de type image (.jpg, .jpeg, .png).".into(),
+            //                 ),
+            //             );
+            //         }
+            //     }
+            //     None => {
+            //         errors.add(
+            //             "picture",
+            //             ValidationError::new("content_type")
+            //                 .with_message("La photo est invalide".into()),
+            //         );
+            //     }
+            // }
         }
 
         let register_request = RegisterRequest {
