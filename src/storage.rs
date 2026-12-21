@@ -97,7 +97,7 @@ impl Storage {
     }
 
     /// Chemin relatif -> URL complète à renvoyer au front.
-    pub fn url(&self, path: &str) -> String {
+    pub fn url(path: &str) -> String {
         if path.starts_with("http://") || path.starts_with("https://") {
             return path.to_string();
         }
@@ -118,5 +118,12 @@ impl Storage {
             .map_err(|e| AppError::internal(format!("Test S3 (suppression): {e}")))?;
 
         Ok(())
+    }
+
+    pub fn url_opt(path: Option<String>) -> Option<String> {
+        match path {
+            Some(p) => Some(Self::url(p.as_str())),
+            None => None,
+        }
     }
 }

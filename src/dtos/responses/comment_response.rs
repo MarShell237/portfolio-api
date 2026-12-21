@@ -2,6 +2,8 @@ use entities::comments;
 use sea_orm::prelude::DateTime;
 use serde::Serialize;
 
+use crate::storage::Storage;
+
 #[derive(Serialize)]
 pub struct CommentResponse {
     pub id: i64,
@@ -23,7 +25,7 @@ impl From<comments::Model> for CommentResponse {
             parent_id: c.parent_id,
             commentable_type: c.commentable_type,
             commentable_id: c.commentable_id,
-            attachment: c.attachment,
+            attachment: Storage::url_opt(c.attachment),
             content: c.content,
             created_at: c.created_at,
             updated_at: c.updated_at,

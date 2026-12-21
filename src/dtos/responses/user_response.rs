@@ -2,6 +2,8 @@ use entities::users;
 use sea_orm::prelude::DateTime;
 use serde::Serialize;
 
+use crate::storage::Storage;
+
 #[derive(Serialize)]
 pub struct UserResponse {
     pub id: i64,
@@ -20,7 +22,7 @@ impl From<users::Model> for UserResponse {
     fn from(user: users::Model) -> Self {
         Self {
             id: user.id,
-            picture: user.picture,
+            picture: Storage::url_opt(user.picture),
             name: user.name,
             email: user.email,
             phone: user.phone,

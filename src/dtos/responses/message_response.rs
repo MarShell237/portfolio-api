@@ -2,6 +2,8 @@ use entities::messages;
 use sea_orm::prelude::DateTime;
 use serde::Serialize;
 
+use crate::storage::Storage;
+
 #[derive(Serialize)]
 pub struct MessageResponse {
     pub id: i64,
@@ -25,7 +27,7 @@ impl From<messages::Model> for MessageResponse {
             email: m.email,
             subject: m.subject,
             message: m.message,
-            attachment: m.attachment,
+            attachment: Storage::url_opt(m.attachment),
             read_at: m.read_at,
             created_at: m.created_at,
             updated_at: m.updated_at,

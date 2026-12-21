@@ -2,6 +2,8 @@ use entities::posts;
 use sea_orm::prelude::DateTime;
 use serde::Serialize;
 
+use crate::storage::Storage;
+
 #[derive(Serialize)]
 pub struct PostCollection {
     pub id: i64,
@@ -22,7 +24,7 @@ impl From<posts::Model> for PostCollection {
     fn from(post: posts::Model) -> Self {
         Self {
             id: post.id,
-            cover_image: post.cover_image,
+            cover_image: Storage::url_opt(post.cover_image),
             title: post.title,
             slug: post.slug,
             excerpt: post.excerpt,

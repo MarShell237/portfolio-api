@@ -24,7 +24,8 @@ pub async fn store(
         ),
         None => None,
     };
-    let message_with_attachment = message_repositories::add_attachment(&app_state.db_pool, message.id, attachment).await?;
+    let message_with_attachment =
+        message_repositories::add_attachment(&app_state.db_pool, message.id, attachment).await?;
     let message_response = MessageResponse::from(message_with_attachment);
     Ok(ApiResponse::created(
         "Le message a été envoyé aux administrateurs avec succès",

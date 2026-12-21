@@ -2,6 +2,8 @@ use entities::tags;
 use sea_orm::entity::prelude::DateTime;
 use serde::Serialize;
 
+use crate::storage::Storage;
+
 #[derive(Serialize)]
 pub struct TagResponse {
     pub id: i64,
@@ -18,7 +20,7 @@ impl From<tags::Model> for TagResponse {
     fn from(tag: tags::Model) -> Self {
         Self {
             id: tag.id,
-            icon: tag.icon,
+            icon: Storage::url_opt(tag.icon),
             name: tag.name,
             slug: tag.slug,
             color: tag.color,

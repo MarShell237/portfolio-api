@@ -2,6 +2,8 @@ use entities::projects;
 use sea_orm::entity::prelude::DateTime;
 use serde::Serialize;
 
+use crate::storage::Storage;
+
 #[derive(Serialize)]
 pub struct ProjectCollection {
     pub id: i64,
@@ -23,7 +25,7 @@ impl From<projects::Model> for ProjectCollection {
     fn from(project: projects::Model) -> Self {
         Self {
             id: project.id,
-            cover_image: project.cover_image,
+            cover_image: Storage::url_opt(project.cover_image),
             title: project.title,
             slug: project.slug,
             excerpt: project.excerpt,
