@@ -25,9 +25,7 @@ impl UpdateUserForm {
 
             match my_file.file_name {
                 Some(ref file_name) => {
-                    let allowed_extensions = [
-                        "jpg", "jpeg", "png", "gif"
-                    ];
+                    let allowed_extensions = ["jpg", "jpeg", "png", "gif"];
                     let extension = file_name
                         .rsplit_once('.')
                         .map(|(_, ext)| ext.to_lowercase())
@@ -50,7 +48,7 @@ impl UpdateUserForm {
                     );
                 }
             }
-            
+
             // match my_file.content_type {
             //     Some(ref content_type) => {
             //         let allowed_content_type = ["image/jpeg", "image/jpg", "image/png"];
